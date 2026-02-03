@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pomodoro Timer</title>
+
   <style>
     :root {
       --bg: #0f1220;
@@ -13,52 +14,132 @@
       --text: #eaeaf0;
       --muted: #9aa0b4;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(1200px 600px at 10% 10%, #1a1f3d, var(--bg)); color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(1200px 600px at 10% 10%, #1a1f3d, var(--bg));
+      color: var(--text);
     }
+
     .card {
-      width: min(92vw, 420px); background: linear-gradient(180deg, #1b2040, var(--card)); border-radius: 20px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,.35);
+      width: min(92vw, 420px);
+      background: linear-gradient(180deg, #1b2040, var(--card));
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
     }
-    h1 { margin: 0 0 12px; text-align: center; letter-spacing: .4px; }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
     .mode {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
     }
+
     .mode button {
-      background: #20255a; color: var(--text); border: 0; padding: 10px; border-radius: 12px; cursor: pointer; opacity: .85;
+      background: #20255a;
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      color: var(--text);
+      cursor: pointer;
+      opacity: 0.85;
     }
-    .mode button.active { background: var(--primary); opacity: 1; }
+
+    .mode button.active {
+      background: var(--primary);
+      opacity: 1;
+    }
+
     .timer {
-      display: grid; place-items: center; margin: 10px 0 18px;
+      display: grid;
+      place-items: center;
+      margin: 10px 0 18px;
     }
+
     .ring {
-      width: 220px; height: 220px; border-radius: 50%; background:
-        conic-gradient(var(--primary) 0deg, #2a2f6a 0deg);
-      display: grid; place-items: center; box-shadow: inset 0 0 0 10px #11142c;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0deg, #2a2f6a 0deg);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 10px #11142c;
     }
+
     .time {
-      font-size: 48px; font-weight: 700; letter-spacing: 1px;
+      font-size: 48px;
+      font-weight: 700;
     }
+
     .controls {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
+
     .controls button {
-      background: #20255a; color: var(--text); border: 0; padding: 12px; border-radius: 14px; cursor: pointer; font-weight: 600;
+      background: #20255a;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
     }
-    .controls button.primary { background: var(--secondary); color: #07121a; }
+
+    .controls .primary {
+      background: var(--secondary);
+      color: #07121a;
+    }
+
     .settings {
-      margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; color: var(--muted);
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      color: var(--muted);
     }
-    .settings label { font-size: 12px; }
+
+    .settings label {
+      font-size: 12px;
+    }
+
     .settings input {
-      width: 100%; padding: 8px; border-radius: 10px; border: 0; background: #20255a; color: var(--text);
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      background: #20255a;
+      color: var(--text);
     }
-    footer { text-align: center; margin-top: 14px; color: var(--muted); font-size: 12px; }
+
+    footer {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
+
 <body>
   <div class="card">
     <h1>Pomodoro</h1>
+
     <div class="mode">
       <button data-mode="work" class="active">Work</button>
       <button data-mode="short">Short Break</button>
@@ -92,24 +173,31 @@
       </div>
     </div>
 
-    <footer>Focus. Break. Repeat.</footer>
+    <footer>
+      Focus. Break. Repeat.<br>
+      <strong>Built by Nadim Sheikh</strong>
+    </footer>
   </div>
 
-  <audio id="beep" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="></audio>
+  <!-- Beep Sound -->
+  <audio id="beep">
+    <source src="data:audio/wav;base64,UklGRlQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YVQAAAAA//8AAP//AAD//wAA//8AAP//AAD//wAA" type="audio/wav">
+  </audio>
 
   <script>
-    const timeEl = document.getElementById('time');
-    const ring = document.getElementById('ring');
-    const startBtn = document.getElementById('start');
-    const resetBtn = document.getElementById('reset');
-    const skipBtn = document.getElementById('skip');
-    const modeBtns = document.querySelectorAll('.mode button');
-    const workMin = document.getElementById('workMin');
-    const shortMin = document.getElementById('shortMin');
-    const longMin = document.getElementById('longMin');
-    const beep = document.getElementById('beep');
+    const timeEl = document.getElementById("time");
+    const ring = document.getElementById("ring");
+    const startBtn = document.getElementById("start");
+    const resetBtn = document.getElementById("reset");
+    const skipBtn = document.getElementById("skip");
+    const modeBtns = document.querySelectorAll(".mode button");
 
-    let mode = 'work';
+    const workMin = document.getElementById("workMin");
+    const shortMin = document.getElementById("shortMin");
+    const longMin = document.getElementById("longMin");
+    const beep = document.getElementById("beep");
+
+    let mode = "work";
     let total = 25 * 60;
     let remaining = total;
     let timer = null;
@@ -117,21 +205,30 @@
 
     function setMode(m) {
       mode = m;
-      modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-      const mins = m === 'work' ? +workMin.value : m === 'short' ? +shortMin.value : +longMin.value;
+      modeBtns.forEach(btn =>
+        btn.classList.toggle("active", btn.dataset.mode === m)
+      );
+
+      const mins =
+        m === "work" ? workMin.value :
+        m === "short" ? shortMin.value :
+        longMin.value;
+
       total = mins * 60;
       remaining = total;
-      update();
       stop();
+      update();
     }
 
     function update() {
-      const m = Math.floor(remaining / 60).toString().padStart(2, '0');
-      const s = (remaining % 60).toString().padStart(2, '0');
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
       timeEl.textContent = `${m}:${s}`;
+
       const progress = 1 - remaining / total;
-      const deg = Math.max(0, Math.min(360, progress * 360));
-      ring.style.background = `conic-gradient(var(--primary) ${deg}deg, #2a2f6a ${deg}deg)`;
+      const deg = Math.min(360, Math.max(0, progress * 360));
+      ring.style.background =
+        `conic-gradient(var(--primary) ${deg}deg, #2a2f6a ${deg}deg)`;
     }
 
     function tick() {
@@ -139,7 +236,10 @@
         remaining--;
         update();
       } else {
-        beep.play().catch(()=>{});
+        try {
+          beep.currentTime = 0;
+          beep.play();
+        } catch (e) {}
         stop();
       }
     }
@@ -147,27 +247,32 @@
     function start() {
       if (running) return;
       running = true;
-      startBtn.textContent = 'Pause';
+      startBtn.textContent = "Pause";
       timer = setInterval(tick, 1000);
     }
 
     function stop() {
       running = false;
-      startBtn.textContent = 'Start';
+      startBtn.textContent = "Start";
       clearInterval(timer);
       timer = null;
     }
 
     startBtn.onclick = () => running ? stop() : start();
     resetBtn.onclick = () => setMode(mode);
+
     skipBtn.onclick = () => {
-      if (mode === 'work') setMode('short');
-      else if (mode === 'short') setMode('work');
-      else setMode('work');
+      if (mode === "work") setMode("short");
+      else setMode("work");
     };
 
-    modeBtns.forEach(b => b.onclick = () => setMode(b.dataset.mode));
-    [workMin, shortMin, longMin].forEach(i => i.onchange = () => setMode(mode));
+    modeBtns.forEach(btn =>
+      btn.onclick = () => setMode(btn.dataset.mode)
+    );
+
+    [workMin, shortMin, longMin].forEach(input =>
+      input.onchange = () => setMode(mode)
+    );
 
     update();
   </script>
