@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #171a2e;
+      --primary: #ff4d6d;
+      --secondary: #4cc9f0;
+      --text: #eaeaf0;
+      --muted: #9aa0b4;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(1200px 600px at 10% 10%, #1a1f3d, var(--bg)); color: var(--text);
+    }
+    .card {
+      width: min(92vw, 420px); background: linear-gradient(180deg, #1b2040, var(--card)); border-radius: 20px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 12px; text-align: center; letter-spacing: .4px; }
+    .mode {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    .mode button {
+      background: #20255a; color: var(--text); border: 0; padding: 10px; border-radius: 12px; cursor: pointer; opacity: .85;
+    }
+    .mode button.active { background: var(--primary); opacity: 1; }
+    .timer {
+      display: grid; place-items: center; margin: 10px 0 18px;
+    }
+    .ring {
+      width: 220px; height: 220px; border-radius: 50%; background:
+        conic-gradient(var(--primary) 0deg, #2a2f6a 0deg);
+      display: grid; place-items: center; box-shadow: inset 0 0 0 10px #11142c;
+    }
+    .time {
+      font-size: 48px; font-weight: 700; letter-spacing: 1px;
+    }
+    .controls {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .controls button {
+      background: #20255a; color: var(--text); border: 0; padding: 12px; border-radius: 14px; cursor: pointer; font-weight: 600;
+    }
+    .controls button.primary { background: var(--secondary); color: #07121a; }
+    .settings {
+      margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; color: var(--muted);
+    }
+    .settings label { font-size: 12px; }
+    .settings input {
+      width: 100%; padding: 8px; border-radius: 10px; border: 0; background: #20255a; color: var(--text);
+    }
+    footer { text-align: center; margin-top: 14px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pomodoro</h1>
+    <div class="mode">
+      <button data-mode="work" class="active">Work</button>
+      <button data-mode="short">Short Break</button>
+      <button data-mode="long">Long Break</button>
+    </div>
+
+    <div class="timer">
+      <div class="ring" id="ring">
+        <div class="time" id="time">25:00</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="reset">Reset</button>
+      <button id="start" class="primary">Start</button>
+      <button id="skip">Skip</button>
+    </div>
+
+    <div class="settings">
+      <div>
+        <label>Work (min)</label>
+        <input id="workMin" type="number" min="1" value="25" />
+      </div>
+      <div>
+        <label>Short (min)</label>
+        <input id="shortMin" type="number" min="1" value="5" />
+      </div>
+      <div>
+        <label>Long (min)</label>
+        <input id="longMin" type="number" min="1" value="15" />
+      </div>
+    </div>
+
+    <footer>Focus. Break. Repeat.</footer>
+  </div>
+
+  <audio id="beep" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="></audio>
+
+  <script>
+    const timeEl = document.getElementById('time');
+    const ring = document.getElementById('ring');
+    const startBtn = document.getElementById('start');
+    const resetBtn = document.getElementById('reset');
+    const skipBtn = document.getElementById('skip');
+    const modeBtns = document.querySelectorAll('.mode button');
+    const workMin = document.getElementById('workMin');
+    const shortMin = document.getElementById('shortMin');
+    const longMin = document.getElementById('longMin');
+    const beep = document.getElementById('beep');
+
+    let mode = 'work';
+    let total = 25 * 60;
+    let remaining = total;
+    let timer = null;
+    let running = false;
+
+    function setMode(m) {
+      mode = m;
+      modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+      const mins = m === 'work' ? +workMin.value : m === 'short' ? +shortMin.value : +longMin.value;
+      total = mins * 60;
+      remaining = total;
+      update();
+      stop();
+    }
+
+    function update() {
+      const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+      const s = (remaining % 60).toString().padStart(2, '0');
+      timeEl.textContent = `${m}:${s}`;
+      const progress = 1 - remaining / total;
+      const deg = Math.max(0, Math.min(360, progress * 360));
+      ring.style.background = `conic-gradient(var(--primary) ${deg}deg, #2a2f6a ${deg}deg)`;
+    }
+
+    function tick() {
+      if (remaining > 0) {
+        remaining--;
+        update();
+      } else {
+        beep.play().catch(()=>{});
+        stop();
+      }
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      startBtn.textContent = 'Pause';
+      timer = setInterval(tick, 1000);
+    }
+
+    function stop() {
+      running = false;
+      startBtn.textContent = 'Start';
+      clearInterval(timer);
+      timer = null;
+    }
+
+    startBtn.onclick = () => running ? stop() : start();
+    resetBtn.onclick = () => setMode(mode);
+    skipBtn.onclick = () => {
+      if (mode === 'work') setMode('short');
+      else if (mode === 'short') setMode('work');
+      else setMode('work');
+    };
+
+    modeBtns.forEach(b => b.onclick = () => setMode(b.dataset.mode));
+    [workMin, shortMin, longMin].forEach(i => i.onchange = () => setMode(mode));
+
+    update();
+  </script>
+</body>
+</html>
